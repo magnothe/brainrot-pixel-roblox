@@ -8,6 +8,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Icons = require(Shared.Data.Icons)
 local ItemsData = require(Shared.Data.Items)
 local Text = require(Shared.Text)
+local Console = require("./Console")
 local Images = require("./Images")
 local Sfx = require("./Sfx")
 local Stage = require("./Stage")
@@ -363,6 +364,7 @@ function Kit.click(target: GuiObject, onClick: () -> ()): TextButton
 		BackgroundTransparency = 1,
 		Text = "",
 		ZIndex = 50,
+		SelectionImageObject = Console.selectionBox(),
 		Parent = target,
 	})
 	local glow = Kit.make("Frame", {
@@ -411,6 +413,15 @@ function Kit.click(target: GuiObject, onClick: () -> ()): TextButton
 		set(false)
 		light(1)
 	end)
+	pcall(function()
+		button.SelectionGained:Connect(function()
+			light(0.82)
+		end)
+		button.SelectionLost:Connect(function()
+			set(false)
+			light(1)
+		end)
+	end)
 	button.Activated:Connect(function()
 		Sfx.play("click")
 		onClick()
@@ -458,6 +469,7 @@ end
 -- Abas lado a lado. Devolve a função que marca a ativa.
 function Kit.tabs(parent: Instance?, items: { { id: string, text: string } }, x: number, y: number, w: number, h: number, size: number, onPick: (string) -> ()): (string) -> ()
 	local all: { [string]: any } = {}
+	local current = if items[1] then items[1].id else ""
 	for i, it in ipairs(items) do
 		local outer, inner = Kit.box(parent, x + (i - 1) * (w + 4), y, w, h + 3, 3, Theme.night)
 		outer.ClipsDescendants = false
@@ -472,7 +484,25 @@ function Kit.tabs(parent: Instance?, items: { { id: string, text: string } }, x:
 		end)
 		all[it.id] = { shade = shade, line = line, label = label }
 	end
+	if parent and #items > 1 then
+		Console.registerTabs(parent, function(delta: number)
+			local idx = 1
+			for i, it in ipairs(items) do
+				if it.id == current then
+					idx = i
+					break
+				end
+			end
+			local nextIdx = (idx - 1 + delta) % #items + 1
+			local nextId = items[nextIdx].id
+			if nextId ~= current then
+				Sfx.play("click")
+				onPick(nextId)
+			end
+		end)
+	end
 	return function(active: string)
+		current = active
 		for id, tab in pairs(all) do
 			local on = id == active
 			local c = Theme.slab[if on then "danger" else "night"]
@@ -483,20 +513,36 @@ function Kit.tabs(parent: Instance?, items: { { id: string, text: string } }, x:
 	end
 end
 
--- Controle deslizante de 0 a 1, de 5 em 5%. onChange(valor, soltou?)
+-- Controle deslizante de 0 a 1, de 5 em 5% (com botões - e + de 10% para controle de console). onChange(valor, soltou?)
 function Kit.slider(parent: Instance?, x: number, y: number, w: number, value: number, onChange: (number, boolean) -> ())
 	local area = Kit.frame(parent, x, y, w, 28, Theme.ink, 1)
 	area.Active = true
-	local track = Kit.frame(area, 0, 8, w, 12, Theme.ink)
+	local btnW = 28
+	local tx, tw = btnW + 4, math.max(40, w - (btnW + 4) * 2)
+	local track = Kit.frame(area, tx, 8, tw, 12, Theme.ink)
 	local fill = Kit.frame(track, 2, 2, 0, 8, Theme.basil)
-	local knob = Kit.box(area, 0, 0, 18, 28, 3, Theme.gold)
+	local knob = Kit.box(area, tx, 0, 16, 28, 3, Theme.gold)
 	local function draw()
-		fill.Size = UDim2.fromOffset((w - 4) * value, 8)
-		knob.Position = UDim2.fromOffset((w - 18) * value, 0)
+		fill.Size = UDim2.fromOffset((tw - 4) * value, 8)
+		knob.Position = UDim2.fromOffset(tx + (tw - 16) * value, 0)
 	end
 	draw()
+	local function step(delta: number)
+		local nextVal = math.clamp(math.floor((value + delta) * 20 + 0.5) / 20, 0, 1)
+		if nextVal ~= value then
+			value = nextVal
+			draw()
+			onChange(value, true)
+		end
+	end
+	Kit.button(area, "-", 0, 0, btnW, 28, "neutral", function()
+		step(-0.1)
+	end)
+	Kit.button(area, "+", w - btnW, 0, btnW, 28, "neutral", function()
+		step(0.1)
+	end)
 	local function at(input: InputObject)
-		local k = (input.Position.X - area.AbsolutePosition.X) / area.AbsoluteSize.X
+		local k = (input.Position.X - track.AbsolutePosition.X) / track.AbsoluteSize.X
 		value = math.clamp(math.floor(k * 20 + 0.5) / 20, 0, 1)
 		draw()
 	end
@@ -656,20 +702,27 @@ function Kit.select(root: GuiObject, parent: Instance, x: number, y: number, w: 
 	Kit.text(inner, "v", w - 24, 0, 14, 28, { size = 12, color = Theme.terracotta })
 	Kit.click(box, function()
 		local veil, outside = Kit.veil(root, 600, Theme.ink, 1)
+		local function closeDrop()
+			veil:Destroy()
+		end
 		local at = (box.AbsolutePosition - root.AbsolutePosition) / Stage.scale
 		local list = Kit.frame(veil, at.X, at.Y + 34, w, #options * 28 + 6, Theme.ink)
+		local currentBtn: GuiObject? = nil
 		for i, o in ipairs(options) do
-			local row = Kit.frame(list, 3, 3 + (i - 1) * 28, w - 6, 27, if o.text == label.Text then Theme.hex("ffd36a") else Theme.cream)
+			local active = o.text == label.Text
+			local row = Kit.frame(list, 3, 3 + (i - 1) * 28, w - 6, 27, if active then Theme.hex("ffd36a") else Theme.cream)
 			Kit.text(row, o.text, 6, 0, w - 14, 27, { size = 11, align = Enum.TextXAlignment.Left })
-			Kit.click(row, function()
+			local btn = Kit.click(row, function()
 				label.Text = o.text
-				veil:Destroy()
+				closeDrop()
 				onPick(o.id)
 			end)
+			if active then
+				currentBtn = btn
+			end
 		end
-		outside.Activated:Connect(function()
-			veil:Destroy()
-		end)
+		outside.Activated:Connect(closeDrop)
+		Console.layer(veil, { onBack = closeDrop, default = currentBtn })
 	end)
 end
 
@@ -685,6 +738,7 @@ function Kit.veil(root: Instance, z: number, color: Color3, transparency: number
 		BackgroundColor3 = color,
 		BackgroundTransparency = transparency,
 		AutoButtonColor = false,
+		Selectable = false,
 		Text = "",
 		ZIndex = -10,
 		Parent = layer,
@@ -721,12 +775,17 @@ function Kit.modal(root: Instance, title: string, w: number, h: number, onClose:
 	Kit.ribbon(stage, string.upper(title), x + (frameW - rw) // 2, y - 14, rw, 60, size)
 	local content = Kit.frame(body, 10, 14, w, h)
 
+	local handle: any
 	local function close()
+		if handle then
+			handle.pop()
+		end
 		veil:Destroy()
 		if onClose then
 			onClose()
 		end
 	end
+	handle = Console.layer(veil, if not fixed then { onBack = close } else nil)
 	if not fixed then
 		Kit.button(stage, "X", x + frameW - 44, y - 10, 54, 54, "danger", close)
 	end

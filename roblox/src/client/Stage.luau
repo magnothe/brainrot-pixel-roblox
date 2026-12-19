@@ -147,6 +147,14 @@ function Stage.init(): Frame
 		pcall(StarterGui.SetCoreGuiEnabled, StarterGui, kind, false)
 	end
 	GuiService.TouchControlsEnabled = false -- sem boneco: nada de direcional e botão de pulo no celular
+	-- no console (PS4, PS5, Xbox) o Roblox pede o jogo sem janela de chat
+	local tenFoot = false
+	pcall(function()
+		tenFoot = GuiService:IsTenFootInterface()
+	end)
+	if tenFoot then
+		pcall(StarterGui.SetCoreGuiEnabled, StarterGui, Enum.CoreGuiType.Chat, false)
+	end
 	-- a janela do chat fica por cima do HUD e engole os toques: começa fechada, e o botão dela continua na barra.
 	-- O Roblox a abre um pouco depois de o jogo carregar, por isso fechar uma vez só não basta.
 	task.spawn(function()

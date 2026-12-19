@@ -8,6 +8,7 @@ local Game = require(Shared.Game)
 local Roster = require(Shared.Core.Roster)
 local Starter = require(Shared.Core.Starter)
 local Text = require(Shared.Text)
+local Console = require("./Console")
 local Images = require("./Images")
 local Kit = require("./Kit")
 local Reveal = require("./Reveal")
@@ -103,6 +104,7 @@ end
 function StarterScreen.open(ctx: any): any
 	local self: any = { ticks = {}, time = 0 }
 	local veil = Kit.veil(ctx.root, 400, hex("1c0810"), 0.12)
+	local handle = Console.layer(veil)
 	local rays = Kit.make("ImageLabel", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromOffset(640, 350),
@@ -175,11 +177,14 @@ function StarterScreen.open(ctx: any): any
 				closedBox(self, spot, i, i == #results + 1)
 			end
 		end
+		local mainBtn: GuiObject
 		if left > 0 then
-			Kit.button(zone, t("starter.spin", { n = left }), 440, 582, 400, 76, "primary", self.spin)
+			mainBtn = Kit.button(zone, t("starter.spin", { n = left }), 440, 582, 400, 76, "primary", self.spin)
 		else
-			Kit.button(zone, t("starter.play"), 440, 582, 400, 76, "play", self.start)
+			mainBtn = Kit.button(zone, t("starter.play"), 440, 582, 400, 76, "play", self.start)
 		end
+		handle.setDefault(mainBtn)
+		Console.ensureFocus()
 	end
 
 	function self:refresh()
@@ -208,6 +213,7 @@ function StarterScreen.open(ctx: any): any
 			return
 		end
 		self.closed = true
+		handle.pop()
 		if self.reveal then
 			self.reveal:destroy()
 		end

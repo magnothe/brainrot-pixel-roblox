@@ -8,6 +8,7 @@ local Game = require(Shared.Game)
 local Roster = require(Shared.Core.Roster)
 local Icons = require(Shared.Data.Icons)
 local Text = require(Shared.Text)
+local Console = require("./Console")
 local Images = require("./Images")
 local Kit = require("./Kit")
 local Sfx = require("./Sfx")
@@ -35,9 +36,13 @@ function Dialogue.open(root: Instance, key: string, onDone: () -> ()): any
 	local connection: RBXScriptConnection
 	local done = false
 
+	local handle: any
 	local function finish()
 		if not done then
 			done = true
+			if handle then
+				handle.pop()
+			end
 			connection:Disconnect()
 			veil:Destroy()
 			onDone()
@@ -87,7 +92,10 @@ function Dialogue.open(root: Instance, key: string, onDone: () -> ()): any
 		label.MaxVisibleGraphemes = 0
 		shown, time, total = 0, 0, utf8.len(text) or #text
 		Kit.text(body, `{line}/{#speakers}`, 192, 156, 80, 20, { size = 13, color = Theme.inkSoft, align = Enum.TextXAlignment.Left })
-		nextHint = Kit.text(body, `v {t("story.tapNext")}`, 732, 156, 400, 20, { size = 13, color = Theme.inkSoft, align = Enum.TextXAlignment.Right })
+		local hintText = if Console.isGamepad()
+			then t("story.gamepadNext", { btn = Console.buttonName(Enum.KeyCode.ButtonA) })
+			else t("story.tapNext")
+		nextHint = Kit.text(body, `v {hintText}`, 732, 156, 400, 20, { size = 13, color = Theme.inkSoft, align = Enum.TextXAlignment.Right })
 		nextHint.Visible = false
 	end
 
@@ -105,6 +113,7 @@ function Dialogue.open(root: Instance, key: string, onDone: () -> ()): any
 	end
 
 	back.Activated:Connect(advance)
+	handle = Console.layer(veil, { onConfirm = advance, onBack = finish })
 	connection = UserInputService.InputBegan:Connect(function(input)
 		if input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.Return then
 			advance()

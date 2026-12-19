@@ -17,6 +17,7 @@ local Text = require(Shared.Text)
 local Arena = require("./Arena")
 local BattleView = require("./BattleView")
 local Clock = require("./Clock")
+local Console = require("./Console")
 local Economy = require("./Economy")
 local EventScreen = require("./EventScreen")
 local GiftScreen = require("./GiftScreen")
@@ -46,6 +47,7 @@ local JUMP = 2.5 -- segundos de atraso a partir dos quais a luta pula direto par
 local MAX_WAIT = 8 -- o máximo que uma onda espera pelas imagens
 
 local root = Stage.init()
+Console.init()
 local loading = Kit.text(root, t("common.loading"), 0, 340, 1280, 40, { size = 24, color = Theme.white, outline = 2 })
 loading.ZIndex = 20
 Kit.initToasts(root)
@@ -162,29 +164,51 @@ local function refreshControls()
 	hud:setControls(control.speed, control.paused, control.auto)
 end
 
-hud = Hud.new(root, visual, {
-	pause = function()
-		ask("pause", not control.paused)
-	end,
-	speed = function()
-		if current and current.info.mode == "event" then
-			Kit.toast(t("event.speed", { n = control.speed }))
+local function doPause()
+	ask("pause", not control.paused)
+end
+
+local function doSpeed()
+	if current and current.info.mode == "event" then
+		Kit.toast(t("event.speed", { n = control.speed }))
+		return
+	end
+	local max = if save then Store.maxSpeed(save) else 1
+	local n = SPEEDS[(table.find(SPEEDS, control.speed) or 0) % #SPEEDS + 1]
+	if n > max then
+		n = 1
+		if not speedHint then -- lembra uma vez só que dá para ir mais rápido
+			speedHint = true
+			Kit.toast(t("battle.speedLocked"))
+		end
+	end
+	ask("speed", n)
+end
+
+local function doAuto()
+	ask("auto", not control.auto)
+end
+
+local function doSummon()
+	openScreen(Summon, "summoned")
+end
+
+local function doManualUlt()
+	if control.auto or not current then
+		return
+	end
+	for _, u in ipairs(current.replay.battle.units) do
+		if u.side == "player" and u.alive and u.energy >= 100 then
+			ask("ult", u.slot)
 			return
 		end
-		local max = if save then Store.maxSpeed(save) else 1
-		local n = SPEEDS[(table.find(SPEEDS, control.speed) or 0) % #SPEEDS + 1]
-		if n > max then
-			n = 1
-			if not speedHint then -- lembra uma vez só que dá para ir mais rápido
-				speedHint = true
-				Kit.toast(t("battle.speedLocked"))
-			end
-		end
-		ask("speed", n)
-	end,
-	auto = function()
-		ask("auto", not control.auto)
-	end,
+	end
+end
+
+hud = Hud.new(root, visual, {
+	pause = doPause,
+	speed = doSpeed,
+	auto = doAuto,
 	ult = function(slot: number)
 		ask("ult", slot)
 	end,
@@ -194,9 +218,7 @@ hud = Hud.new(root, visual, {
 			Kit.toast(`+{Text.number(r.gold)} ouro · +{Text.number(r.xp)} XP`, true)
 		end
 	end,
-	summon = function()
-		openScreen(Summon, "summoned")
-	end,
+	summon = doSummon,
 	heroes = openHeroes,
 	bag = function()
 		openScreen(Economy.Bag)
@@ -242,6 +264,9 @@ event = EventScreen.new({
 		return current ~= nil and current.info.mode == "story"
 	end,
 })
+Console.setBase(hud.layer, function()
+	return hud:defaultFocus()
+end)
 
 ------------------------------------------------------------ mensagens do servidor
 
@@ -309,6 +334,33 @@ local starting = false -- nos giros grátis da conta nova
 local entered = false -- o jogo já apareceu para este jogador
 local levelClose: (() -> ())? = nil -- janela do prêmio de nível aberta
 
+Console.bindHud({
+	canAct = function(): boolean
+		return entered
+			and not starting
+			and not open
+			and not covered
+			and not flow:isOpen()
+			and levelClose == nil
+			and not hud.idleOpen
+			and event.window == nil
+	end,
+	summon = function()
+		if hud.home.Visible then
+			doSummon()
+		end
+	end,
+	heroes = function()
+		if hud.home.Visible then
+			openHeroes()
+		end
+	end,
+	speed = doSpeed,
+	auto = doAuto,
+	pause = doPause,
+	ult = doManualUlt,
+})
+
 function handlers.state(data)
 	local first = save == nil
 	save = data
@@ -345,12 +397,15 @@ function handlers.state(data)
 		hud.layer.Visible = true
 		loading.Visible = false
 		if newcomer then -- acabou de montar o time: direto para a luta, sem mais janelas
+			Console.focusTop()
 			return
 		end
 		hud:openIdle(function()
 			-- quem já conhece o jogo vê o prêmio do dia ao entrar; quem acabou de chegar invoca primeiro
 			if save.story.tutorial ~= "summon" and not covered and DailyGift.state(save, Clock.today()).ready then
 				openScreen(GiftScreen)
+			else
+				Console.focusTop()
 			end
 		end)
 	end

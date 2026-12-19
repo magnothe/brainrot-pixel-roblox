@@ -10,6 +10,7 @@ local DailyGift = require(Shared.Core.DailyGift)
 local Items = require(Shared.Core.Items)
 local Text = require(Shared.Text)
 local Clock = require("./Clock")
+local Console = require("./Console")
 local Images = require("./Images")
 local Kit = require("./Kit")
 local Modern = require("./Modern")
@@ -228,6 +229,7 @@ function GiftScreen.open(ctx: any): any
 			Modern.button(zone, t("gift.tomorrow"), half + 24, BOTTOM, W - half - 24, 66, "off")
 			self.wait = Modern.text(zone, Clock.resetIn(), half + 24, BOTTOM + 70, W - half - 24, 24, { size = 16, color = Modern.C.cream, stroke = 0 })
 		end
+		Console.ensureFocus()
 	end
 
 	function self:tick(dt: number)

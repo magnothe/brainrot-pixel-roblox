@@ -10,6 +10,7 @@ local Roster = require(Shared.Core.Roster)
 local Story = require(Shared.Core.Story)
 local Text = require(Shared.Text)
 local Arena = require("./Arena")
+local Console = require("./Console")
 local Images = require("./Images")
 local Kit = require("./Kit")
 local Sprite = require("./Sprite")
@@ -39,8 +40,9 @@ end
 
 -- Fundo e cabeçalho comuns aos dois mapas
 -- onHome (opcional) põe ao lado do voltar um botão que vai direto para a luta do Infinito
-local function mapFrame(root: Instance, scene: string, title: string, back: string, stars: string, onBack: () -> (), onHome: (() -> ())?): GuiObject
+local function mapFrame(root: Instance, scene: string, title: string, back: string, stars: string, onBack: () -> (), onHome: (() -> ())?): (GuiObject, any)
 	local screen = Kit.veil(root, 300, Theme.back, 0)
+	local handle = Console.layer(screen, { onBack = onBack })
 	local painting = Arena.new(screen)
 	painting.ZIndex = -9
 	Arena.set(painting, scene)
@@ -57,7 +59,7 @@ local function mapFrame(root: Instance, scene: string, title: string, back: stri
 	local right = 1266 - x - 22
 	Kit.text(head, stars, right - w - 4, 2, w, 38, { size = 17, align = RIGHT })
 	Kit.icon(head, "star", right - w - 34, 10, 22)
-	return screen
+	return screen, handle
 end
 
 ------------------------------------------------------------ escolha de modo
@@ -160,6 +162,9 @@ function StoryScreens.world(root: Instance, save: any, cycleWanted: number?, on:
 	end
 
 	local function build()
+		if self.handle then
+			self.handle.pop()
+		end
 		if self.screen then
 			self.screen:Destroy()
 		end
@@ -169,8 +174,8 @@ function StoryScreens.world(root: Instance, save: any, cycleWanted: number?, on:
 			total += Story.chapterStars(save, c.id)
 		end
 		local title = t("story.worldTitle") .. (if cycle > 1 then ` · {t("story.cycle", { n = cycle })}` else "")
-		local screen = mapFrame(root, "worldmap", title, t("story.toInfinite"), `{total}/{#chapters * 30}`, on.back)
-		self.screen = screen
+		local screen, handle = mapFrame(root, "worldmap", title, t("story.toInfinite"), `{total}/{#chapters * 30}`, on.back)
+		self.screen, self.handle = screen, handle
 		self.waves, self.fogs = {}, {} -- brilho no mar e névoa
 		self.arrow, self.hint = nil, nil
 		for i = 0, 11 do
@@ -210,6 +215,9 @@ function StoryScreens.world(root: Instance, save: any, cycleWanted: number?, on:
 		end
 	end
 	function self.close()
+		if self.handle then
+			self.handle.pop()
+		end
 		self.screen:Destroy()
 	end
 	return self
@@ -330,7 +338,7 @@ function StoryScreens.chapter(root: Instance, getSave: () -> any, chapterId: num
 	if (chapter.cycle or 1) > 1 then
 		title ..= ` · {t("story.cycle", { n = chapter.cycle })}`
 	end
-	local screen = mapFrame(root, chapter.bg, title, t("story.toMap"), `{Story.chapterStars(save, chapterId)}/30`, on.back, on.home)
+	local screen, handle = mapFrame(root, chapter.bg, title, t("story.toMap"), `{Story.chapterStars(save, chapterId)}/30`, on.back, on.home)
 	Stage.fill(Kit.frame(screen, 0, 0, 1280, 720, hex("140804"), 0.72)).ZIndex = -8 -- escurece o cenário
 	local map = Kit.frame(screen, 0, 0, 1280, 720)
 
@@ -364,6 +372,7 @@ function StoryScreens.chapter(root: Instance, getSave: () -> any, chapterId: num
 			end
 			panel = Kit.frame(screen, 0, 0, 1280, 720)
 			ticks = stagePanel(panel :: Frame, save, chapter, selected, power, on)
+			Console.ensureFocus()
 		end
 	end
 
@@ -424,6 +433,7 @@ function StoryScreens.chapter(root: Instance, getSave: () -> any, chapterId: num
 		end
 	end
 	function self.close()
+		handle.pop()
 		screen:Destroy()
 	end
 	return self

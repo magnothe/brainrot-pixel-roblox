@@ -10,6 +10,7 @@ local Util = require(Shared.Core.Util)
 local Wallet = require(Shared.Core.Wallet)
 local Text = require(Shared.Text)
 local Clock = require("./Clock")
+local Console = require("./Console")
 local HeroCard = require("./HeroCard")
 local Images = require("./Images")
 local Kit = require("./Kit")
@@ -494,6 +495,7 @@ function Summon:refresh(all: boolean?)
 		self.footKey = key
 		self:buildFoot()
 	end
+	Console.ensureFocus()
 end
 
 function Summon:tick(dt: number)

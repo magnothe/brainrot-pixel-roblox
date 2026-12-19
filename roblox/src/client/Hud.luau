@@ -15,6 +15,7 @@ local Story = require(Shared.Core.Story)
 local Wallet = require(Shared.Core.Wallet)
 local Text = require(Shared.Text)
 local Clock = require("./Clock")
+local Console = require("./Console")
 local HeroCard = require("./HeroCard")
 local Images = require("./Images")
 local Kit = require("./Kit")
@@ -268,14 +269,21 @@ function Hud.new(root: Frame, visual: { [string]: boolean }, on: Callbacks): any
 	self.chest = chest
 
 	-- setas do tutorial
+	local gp = Console.isGamepad()
+	local summonArrowText = if gp
+		then t("tutorial.gamepadSummon", { btn = Console.buttonName(Enum.KeyCode.ButtonY) })
+		else t("tutorial.summon")
 	self.arrows = {
-		summon = Kit.arrow(homeCorner, t("tutorial.summon"), 250, RIGHT_X + WIDE / 2, 502, false, 1004),
+		summon = Kit.arrow(homeCorner, summonArrowText, 250, RIGHT_X + WIDE / 2, 502, false, 1004),
 		team = Kit.arrow(homeRight, t("tutorial.team"), 224, RIGHT_X - 6, 150, true),
-		play = Kit.arrow(homeRight, t("tutorial.play"), 224, RIGHT_X - 6, 318, true),
+		play = Kit.arrow(homeRight, t(if gp then "tutorial.gamepadPlay" else "tutorial.play"), 224, RIGHT_X - 6, 318, true),
 	}
 
-	self.hint = Kit.text(self.leftBottom, t("battle.manualHint"), 16, 528, 700, 22, { size = 13, color = Theme.white, outline = 2, align = LEFT })
+	self.hint = Kit.text(self.leftBottom, t(if gp then "battle.gamepadManualHint" else "battle.manualHint"), 16, 528, 760, 22, { size = 13, color = Theme.white, outline = 2, align = LEFT })
 	self.hint.Visible = false
+	Console.onMode(function(onGamepad: boolean)
+		self.hint.Text = t(if onGamepad then "battle.gamepadManualHint" else "battle.manualHint")
+	end)
 
 	-- time
 	self.cards = {}
@@ -518,6 +526,10 @@ function Hud:openIdle(onDone: (() -> ())?)
 		close()
 		self.on.collectIdle()
 	end)
+end
+
+function Hud:defaultFocus(): GuiObject
+	return if self.leave.Visible then self.leave else self.pizzaBox
 end
 
 return Hud

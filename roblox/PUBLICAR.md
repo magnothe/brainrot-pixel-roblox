@@ -30,7 +30,7 @@ Texto da descrição:
 
     🎁 São 7 prêmios, um por dia. Faltou um dia? Você não perde nada. Tem armas, missões e skins também.
 
-    Computador, celular e tablet. Em português.
+    Computador, celular, tablet e console (PS4, PS5 e Xbox). Em português.
     Interface: arte da Intelfy, inspirada em Anime Pixel Legends.
 
     Abra a primeira caixa. O Il Lag já está carregando...
@@ -45,7 +45,7 @@ Services** ligado. Depois que o jogo abrir ao público, deixe desligado: o teste
 2. Em https://create.roblox.com/dashboard/credentials, edite a chave e acrescente, só para este jogo:
    - **Developer Products**: leitura e escrita
    - **Game Passes**: leitura e escrita
-   - publicar a experiência (**universe:publish**)
+   - **Universes**: leitura e escrita (**universe:write**, para liberar Console automaticamente) e publicar a experiência (**universe:publish**)
 
 ## 3. Criar os produtos em Robux
 

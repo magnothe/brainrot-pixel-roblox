@@ -11,6 +11,7 @@ local Roster = require(Shared.Core.Roster)
 local Wallet = require(Shared.Core.Wallet)
 local Text = require(Shared.Text)
 local Clock = require("./Clock")
+local Console = require("./Console")
 local Images = require("./Images")
 local Kit = require("./Kit")
 local ScreenFrame = require("./ScreenFrame")
@@ -97,6 +98,7 @@ function Economy.screen(ctx: any, o: any): any
 		self.body = Kit.frame(self.screen, 0, 0, 1280, 720)
 		self.ticks = {}
 		o.build(self, save, self.body)
+		Console.ensureFocus()
 	end
 
 	function self:tick(dt: number)

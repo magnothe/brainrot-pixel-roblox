@@ -1,6 +1,7 @@
 --!nonstrict
 -- Revelação da invocação: a caixa cai, treme na cor da raridade, abre, mostra as cartas e termina no resumo.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Game = require(Shared.Game)
@@ -9,6 +10,7 @@ local Roster = require(Shared.Core.Roster)
 local Util = require(Shared.Core.Util)
 local Skills = require(Shared.Data.Skills)
 local Text = require(Shared.Text)
+local Console = require("./Console")
 local Images = require("./Images")
 local Kit = require("./Kit")
 local Sprite = require("./Sprite")
@@ -436,10 +438,30 @@ function Reveal.new(root: GuiObject, o: any): any
 		end)
 	local veil, back = Kit.veil(root, 700, hex("120804"), 0.08)
 	self.veil = veil
+	self.back = back
 	self.top = Stage.edge(veil, 1, -1) -- canto do "Pular"
 	self.top.ZIndex = 20
 	back.Activated:Connect(function()
 		self:advance()
+	end)
+	self.consoleHandle = Console.layer(veil, {
+		onConfirm = function()
+			self:advance()
+		end,
+		onBack = function()
+			if self.phase ~= "done" and self.phase ~= "summary" then
+				self:setPhase(if #self.o.results == 1 then "done" else "summary")
+			elseif self.o.auto and self.o.running and self.o.onStop then
+				self.o.onStop()
+			else
+				self.o.onClose()
+			end
+		end,
+	})
+	self.keyConn = UserInputService.InputBegan:Connect(function(input)
+		if input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.Return then
+			self:advance()
+		end
 	end)
 	self.glow = art(self.veil, "ui_glow", 1150, Theme.rarity[self.best], 0.55)
 	self.cards = {}
@@ -496,6 +518,19 @@ function Reveal:setPhase(phase: string)
 			end)
 		end
 	end
+	if self.consoleHandle then
+		if phase == "done" or phase == "summary" then
+			self.consoleHandle.setConfirm(nil)
+		else
+			self.consoleHandle.setDefault(nil)
+			self.consoleHandle.setConfirm(function()
+				self:advance()
+			end)
+		end
+	end
+	if self.back then
+		self.back.Selectable = false
+	end
 	if phase == "drop" or phase == "shake" or phase == "open" then
 		local box = pizzaBox(layer, self.best)
 		table.insert(self.ticks, function(k)
@@ -509,13 +544,19 @@ function Reveal:setPhase(phase: string)
 					Sfx.play("summonShake")
 				end
 			end)
-			self:hint(t("summon.tapOpen"))
+			local openText = if Console.isGamepad()
+				then t("summon.gamepadOpen", { btn = Console.buttonName(Enum.KeyCode.ButtonA) })
+				else t("summon.tapOpen")
+			self:hint(openText)
 		end
 	elseif shown then
 		table.insert(self.ticks, rarityStage(layer, shown.rarity))
 		table.insert(self.ticks, bigCard(layer, shown))
 		if phase == "card" then
-			self:hint(`{t("summon.tap")}{if #self.singles > 1 then `  {self.index}/{#self.singles}` else ""}`)
+			local tapText = if Console.isGamepad()
+				then t("summon.gamepadTap", { btn = Console.buttonName(Enum.KeyCode.ButtonA) })
+				else t("summon.tap")
+			self:hint(`{tapText}{if #self.singles > 1 then `  {self.index}/{#self.singles}` else ""}`)
 		end
 	end
 	if phase == "summary" then
@@ -544,14 +585,19 @@ function Reveal:buildActions()
 	local bar = Kit.frame(self.veil, 440, 644, 400, 50)
 	bar.ZIndex = 20
 	self.actions = bar
+	local primaryBtn: GuiObject
 	if o.auto and o.running then
-		Kit.button(bar, t("summon.stop"), 120, 0, 160, 46, "danger", o.onStop)
+		primaryBtn = Kit.button(bar, t("summon.stop"), 120, 0, 160, 46, "danger", o.onStop)
 	elseif o.onAgain then
-		Kit.button(bar, t("summon.again"), 40, 0, 150, 46, "primary", o.onAgain)
+		primaryBtn = Kit.button(bar, t("summon.again"), 40, 0, 150, 46, "primary", o.onAgain)
 		Kit.button(bar, t("summon.close"), 210, 0, 150, 46, "neutral", o.onClose)
 	else
-		Kit.button(bar, o.closeLabel or t("summon.close"), if o.closeLabel then 80 else 120, 0, if o.closeLabel then 240 else 160, 46, if o.closeLabel then "primary" else "neutral", o.onClose)
+		primaryBtn = Kit.button(bar, o.closeLabel or t("summon.close"), if o.closeLabel then 80 else 120, 0, if o.closeLabel then 240 else 160, 46, if o.closeLabel then "primary" else "neutral", o.onClose)
 	end
+	if self.consoleHandle then
+		self.consoleHandle.setDefault(primaryBtn)
+	end
+	Console.ensureFocus()
 end
 
 function Reveal:buildSummary()
@@ -641,6 +687,12 @@ function Reveal:tick(dt: number)
 end
 
 function Reveal:destroy()
+	if self.keyConn then
+		self.keyConn:Disconnect()
+	end
+	if self.consoleHandle then
+		self.consoleHandle.pop()
+	end
 	self.veil:Destroy()
 end
 

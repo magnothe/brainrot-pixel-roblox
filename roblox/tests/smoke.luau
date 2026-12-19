@@ -237,13 +237,55 @@ local function newWorld(jobId: string, player: any): any
 				return market.owned[id] == true
 			end,
 		},
-		GuiService = { TopbarInset = rbx.Rect.new(TOPBAR, 0, SCREEN.X, 58), GetPropertyChangedSignal = signal, IsTenFootInterface = function()
-			return false
-		end },
+		GuiService = {
+			TopbarInset = rbx.Rect.new(TOPBAR, 0, SCREEN.X, 58),
+			SelectedObject = nil,
+			GetPropertyChangedSignal = signal,
+			IsTenFootInterface = function()
+				return W.tenFoot == true
+			end,
+		},
+		GamepadService = {
+			GamepadCursorEnabled = false,
+			EnableGamepadCursor = function(self, target)
+				self.GamepadCursorEnabled = true
+				self.lastTarget = target
+			end,
+			DisableGamepadCursor = function(self)
+				self.GamepadCursorEnabled = false
+			end,
+		},
 		-- CELULAR=1 roda como celular (toque, sem teclado): usa as animações leves
-		UserInputService = { InputBegan = signal(), InputChanged = W.inputChanged, InputEnded = W.inputEnded, TouchEnabled = PHONE, KeyboardEnabled = not PHONE },
+		UserInputService = {
+			InputBegan = signal(),
+			InputChanged = W.inputChanged,
+			InputEnded = W.inputEnded,
+			TouchEnabled = PHONE,
+			KeyboardEnabled = not PHONE,
+			GamepadEnabled = false,
+			PreferredInput = nil,
+			GetPropertyChangedSignal = signal,
+			GetFocusedTextBox = function()
+				return nil
+			end,
+			GetStringForKeyCode = function(_, key)
+				if W.ps4 then
+					local map = {
+						[rbx.Enum.KeyCode.ButtonA] = "ButtonCross",
+						[rbx.Enum.KeyCode.ButtonB] = "ButtonCircle",
+						[rbx.Enum.KeyCode.ButtonX] = "ButtonSquare",
+						[rbx.Enum.KeyCode.ButtonY] = "ButtonTriangle",
+					}
+					return map[key] or key.Name
+				end
+				return key.Name
+			end,
+		},
 		SoundService = rbx.Instance.new("Folder"),
-		StarterGui = { SetCoreGuiEnabled = function() end, SetCore = function() end },
+		StarterGui = { SetCoreGuiEnabled = function(_, kind, on)
+			W.coreGui = W.coreGui or {}
+			W.coreGui[kind] = on
+		end, SetCore = function() end },
 		ContentProvider = { PreloadAsync = function()
 			fakeTask.wait(0.3)
 		end },
@@ -303,6 +345,9 @@ local function newWorld(jobId: string, player: any): any
 	end
 	services.ReplicatedStorage = replicated
 	W.market = services.MarketplaceService
+	W.uis = services.UserInputService
+	W.guiService = services.GuiService
+	W.gamepad = services.GamepadService
 	env = {
 		game = { JobId = jobId, GetService = function(_, n)
 			return assert(services[n], n)
@@ -1887,6 +1932,164 @@ do -- todos os cenários tocam a mesma música; trocar de cenário não a recome
 		before >= 1 and played["som:music_rei"] == before and not played["som:music_piazza_arena"],
 		before
 	)
+end
+
+-- 10. Console (PS4 / DualShock 4): cursor virtual, botões X / Bolinha, L1 / R1, volume -/+ e troca de vagas sem arrastar
+do
+	storeDown = false
+	isStudio = false
+	if fs.isFile("build/BrainrotPixel.rbxlx") then
+		local built = rbx.deserializePlace(fs.readFile("build/BrainrotPixel.rbxlx"))
+		local sg = built:FindFirstChildOfClass("StarterGui")
+		check("arquivo do jogo traz VirtualCursorMode ligado para consoles", sg ~= nil and sg.VirtualCursorMode == rbx.Enum.VirtualCursorMode.Enabled)
+	end
+
+	local pc = newPlayer()
+	pc.UserId = 99
+	W = newWorld("servidor-ps4", pc)
+	W.tenFoot = true
+	W.ps4 = true
+	W.uis.KeyboardEnabled = false
+	W.uis.TouchEnabled = false
+	W.uis.GamepadEnabled = true
+	W.uis.PreferredInput = rbx.Enum.PreferredInput.Gamepad
+
+	local function pad(key)
+		W.uis.InputBegan:Fire({ UserInputType = rbx.Enum.UserInputType.Gamepad1, KeyCode = key })
+		run(W, 0.5)
+	end
+
+	W.load("src/server/Main")
+	W.join()
+	fakeTask.spawn(W.load, "src/client/Main")
+	run(W, 1.5)
+	palco = pc.gui:FindFirstChild("Jogo"):FindFirstChild("Palco")
+
+	local Console = W.load("src/client/Console")
+	local Images = W.load("src/client/Images")
+	local T = W.load("src/shared/Text").t
+	check("PS4 detectado: modo controle, sprites leves e botão X", Console.isGamepad() and Console.isConsole() and Images.lite and Console.buttonName(rbx.Enum.KeyCode.ButtonA) == "X")
+	check("cursor virtual liga sozinho na primeira tela do PS4", W.gamepad.GamepadCursorEnabled and W.gamepad.lastTarget ~= nil)
+	check("PS4: janela de chat desligada no console", W.coreGui ~= nil and W.coreGui[rbx.Enum.CoreGuiType.Chat] == false)
+
+	-- conta nova no PS4: 3 giros abrindo com X e pulando com Bolinha
+	tap("Girar grátis (3)", 1.0)
+	check("dica da caixa no PS4 pede para apertar X", has("Aperte X para abrir!"))
+	pad(rbx.Enum.KeyCode.ButtonA) -- abre a caixa no shake
+	run(W, 1.2)
+	tap("Continuar", 0.6)
+	tap("Girar grátis (2)", 1.0)
+	pad(rbx.Enum.KeyCode.ButtonB) -- Bolinha pula a animação
+	pad(rbx.Enum.KeyCode.ButtonB) -- Bolinha fecha o resultado
+	tap("Girar grátis (1)", 1.0)
+	pad(rbx.Enum.KeyCode.ButtonB)
+	tap("Ver meu time", 0.6)
+	tap("Começar a jogar", 1.5)
+	check("PS4: entrou na luta depois dos 3 giros", has(T("btn.summon")))
+
+	local saveC = W.load("src/server/PlayerData").get(pc)
+	saveC.story.tutorial = "done"
+	saveC.wallet.gems = 5000
+	W.load("src/server/Session").sendState(pc)
+	run(W, 0.5)
+	if has(T("gift.claim")) then
+		pad(rbx.Enum.KeyCode.ButtonB)
+	end
+
+	-- atalhos na luta: R1 muda velocidade, L1 alterna AUTO, L2 pausa
+	pad(rbx.Enum.KeyCode.ButtonR1)
+	check("PS4: R1 muda velocidade para 2×", has("2×"))
+	pad(rbx.Enum.KeyCode.ButtonL1)
+	check("PS4: L1 desliga AUTO e mostra dica com R2", saveC.settings.autoUlt == false and has(T("battle.gamepadManualHint")))
+	pad(rbx.Enum.KeyCode.ButtonL1)
+	check("PS4: L1 religa AUTO", saveC.settings.autoUlt == true)
+	pad(rbx.Enum.KeyCode.ButtonL2)
+	check("PS4: L2 pausa a luta", has(">"))
+	pad(rbx.Enum.KeyCode.ButtonL2)
+	check("PS4: L2 retoma a luta", has("II"))
+
+	-- Triângulo abre Invocar, R1/L1 trocam abas e Bolinha fecha
+	pad(rbx.Enum.KeyCode.ButtonY)
+	check("PS4: Triângulo abre Invocar", has(T("summon.featuredTitle")))
+	pad(rbx.Enum.KeyCode.ButtonR1)
+	check("PS4: R1 avança para aba Padrão", has(T("summon.standardTitle")))
+	pad(rbx.Enum.KeyCode.ButtonL1)
+	check("PS4: L1 volta para aba Destaque", has(T("summon.featuredTitle")))
+	pad(rbx.Enum.KeyCode.ButtonB)
+	check("PS4: Bolinha fecha Invocar", not has(T("summon.featuredTitle")))
+
+	-- Quadrado abre Heróis, põe herói na vaga "+" sem arrastar, troca de lugar entre vagas e fecha com Bolinha
+	local extraHero = "cappuccino08"
+	if saveC.heroes[extraHero] then
+		extraHero = "tralalero"
+	end
+	saveC.heroes[extraHero] = { level = 5, seals = 0, copies = 1 }
+	local extraName = W.load("src/shared/Core/Roster").findHero(W.load("src/shared/Game").roster, extraHero).name
+	W.load("src/server/Session").sendState(pc)
+	run(W, 0.5)
+	pad(rbx.Enum.KeyCode.ButtonX)
+	check("PS4: Quadrado abre Heróis com dica de controle", has(T("heroes.gamepadHint")))
+	tap(extraName, 0.4)
+	tap("+", 0.6)
+	check("PS4: clicar na vaga + coloca o herói selecionado", table.find(saveC.teams[1].slots, extraHero) ~= nil)
+	-- fecha seletor de classe com Bolinha sem fechar Heróis
+	tap(T("heroes.allClasses"), 0.4)
+	pad(rbx.Enum.KeyCode.ButtonB)
+	check("PS4: Bolinha fecha o seletor e mantém Heróis aberto", has(T("heroes.gamepadHint")))
+	pad(rbx.Enum.KeyCode.ButtonR1)
+	check("PS4: R1 troca para Coleção em Heróis", has("#1"))
+	pad(rbx.Enum.KeyCode.ButtonB)
+	check("PS4: Bolinha fecha Heróis", not has("#1"))
+
+	-- Configurações: botões - e + mudam o volume no controle, e Bolinha fecha
+	local gearOffset = W.load("src/client/Kit").iconOffset("gear")
+	local gearPack = rbx.Vector2.new(384, 256)
+	for _, o in ipairs(walk(palco, {})) do
+		if o:IsA("ImageLabel") and ((o.Image == "img:ui_icons" and o.ImageRectOffset == gearOffset) or (o.Image == "img:ui_pack" and o.ImageRectOffset == gearPack)) and shown(o) then
+			local at = o
+			while at and at ~= palco do
+				local b = at:FindFirstChildOfClass("TextButton")
+				if b then
+					slot(b, "Activated", signal):Fire()
+					break
+				end
+				at = at.Parent
+			end
+			break
+		end
+	end
+	run(W, 0.5)
+	local vol0 = saveC.settings.volume or 0.8
+	tap("-", 0.5, true)
+	check("PS4: botão - diminui e grava o volume sem arrastar", math.abs(saveC.settings.volume - (vol0 - 0.1)) < 0.001, saveC.settings.volume)
+	pad(rbx.Enum.KeyCode.ButtonB)
+	check("PS4: Bolinha fecha Configurações", not has(T("settings.reset")))
+
+	-- História: diálogo avança com X e mapas voltam com Bolinha
+	tap(T("menu.play"), 0.5)
+	tap(T("play.story"), 0.5)
+	check("PS4: mapa-múndi abriu", has(string.upper(T("story.worldTitle"))))
+	tap(T("story.biome.beach"), 0.5)
+	check("PS4: mapa do capítulo abriu", has("1-1"))
+	tap(T("story.fight"), 2.5)
+	check("PS4: diálogo mostra dica com botão X", has("v aperte X para continuar"))
+	for _ = 1, 12 do
+		if not has("Pular >>") then
+			break
+		end
+		pad(rbx.Enum.KeyCode.ButtonA)
+	end
+	run(W, 0.5)
+	check("PS4: botão X avançou todo o diálogo e começou a fase", not has("Pular >>") and has(T("story.leave")))
+	tap(T("story.leave"), 0.5)
+	tap(T("story.toInfinite"), 0.8)
+	tap(T("menu.play"), 0.5)
+	tap(T("play.story"), 0.5)
+	tap(T("story.biome.beach"), 0.5)
+	pad(rbx.Enum.KeyCode.ButtonB)
+	check("PS4: Bolinha volta do capítulo para o mapa-múndi", has(string.upper(T("story.worldTitle"))))
+	pad(rbx.Enum.KeyCode.ButtonB)
+	check("PS4: Bolinha volta do mapa-múndi para o Infinito", not has(string.upper(T("story.worldTitle"))) and has(T("btn.summon")))
 end
 
 print(if #problems == 0 then "Tudo certo." else `{#problems} problema(s).`)

@@ -5,6 +5,7 @@
 -- Cores de roblox/assets/ui-modern/tokens.json.
 local TweenService = game:GetService("TweenService")
 
+local Console = require("./Console")
 local Images = require("./Images")
 local Kit = require("./Kit")
 local Theme = require("./Theme")
@@ -264,12 +265,17 @@ function Modern.window(root: Instance, title: string, icon: string?, w: number, 
 	})
 
 	local body = Kit.frame(inset, 16, 16, w, h)
+	local handle: any
 	local function close()
+		if handle then
+			handle.pop()
+		end
 		veil:Destroy()
 		if onClose then
 			onClose()
 		end
 	end
+	handle = Console.layer(veil, if not fixed then { onBack = close } else nil)
 	if not fixed then
 		Modern.button(stage, "X", x + fw - 96, y + 8, 82, 76, "close", close)
 	end

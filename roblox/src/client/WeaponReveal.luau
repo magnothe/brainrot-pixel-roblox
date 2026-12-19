@@ -8,6 +8,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Roster = require(Shared.Core.Roster)
 local Weapons = require(Shared.Core.Weapons)
 local Text = require(Shared.Text)
+local Console = require("./Console")
 local Images = require("./Images")
 local Kit = require("./Kit")
 local Sfx = require("./Sfx")
@@ -87,20 +88,28 @@ function WeaponReveal.show(root: Instance, got: any, motion: boolean)
 	Kit.text(layer, name, 240, 448, 800, 44, { size = 34, color = Theme.white, outline = 3, pixel = true })
 	local _, plate = Kit.box(layer, 470, 500, 340, 44, 3, color)
 	Kit.text(plate, `{t(`rarity.{rarity}`)} · {t("weapon.grade", { n = got.grade })}`, 0, 0, 334, 38, { size = 22, color = Theme.white, outline = 2 })
-	Kit.text(layer, t("summon.tap"), 340, 566, 600, 26, { size = 16, color = hex("ffe8c0"), outline = 2 })
+	local tapText = if Console.isGamepad()
+		then t("summon.gamepadTap", { btn = Console.buttonName(Enum.KeyCode.ButtonA) })
+		else t("summon.tap")
+	Kit.text(layer, tapText, 340, 566, 600, 26, { size = 16, color = hex("ffe8c0"), outline = 2 })
 
 	Sfx.play("levelUp")
 	Sfx.open(rarity)
 
 	local closed = false
+	local handle: any
 	local function close()
 		if closed then
 			return
 		end
 		closed = true
+		if handle then
+			handle.pop()
+		end
 		layer:Destroy()
 	end
 	Kit.click(back, close)
+	handle = Console.layer(layer, { onConfirm = close, onBack = close })
 	task.delay(SHOW, close)
 end
 

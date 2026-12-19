@@ -30,10 +30,17 @@ function fromDir(dir) {
     .join('');
 }
 
+function propXml(k, v) {
+  if (typeof v === 'boolean') return `<bool name="${k}">${v}</bool>`;
+  if (typeof v === 'number') return `<int name="${k}">${v}</int>`;
+  if (v && typeof v === 'object' && 'Enum' in v) return `<token name="${k}">${v.Enum}</token>`;
+  return `<string name="${k}">${esc(String(v))}</string>`;
+}
+
 function fromTree(name, node) {
   if (node.$path) return item('Folder', name, '', fromDir(join(roblox, node.$path)));
   const props = Object.entries(node.$properties ?? {})
-    .map(([k, v]) => `<bool name="${k}">${v}</bool>`)
+    .map(([k, v]) => propXml(k, v))
     .join('');
   return item(name, name, props, kids(node));
 }

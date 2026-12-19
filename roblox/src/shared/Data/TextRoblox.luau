@@ -149,6 +149,14 @@ local TextRoblox: { [string]: string } = {
 	["store.skin_cappuccino"] = "Cappuccino Ninja Espectral",
 	["store.skin_ballerina"] = "Ballerina Rainha de Cristal",
 	["store.skin_brr"] = "Brr Brr Guardião Ancestral",
+	["heroes.gamepadHint"] = "Escolha um herói e selecione a vaga",
+	["heroes.moveSlot"] = "Escolha outra vaga para trocar de lugar",
+	["story.gamepadNext"] = "aperte {btn} para continuar",
+	["summon.gamepadTap"] = "Aperte {btn} para continuar",
+	["summon.gamepadOpen"] = "Aperte {btn} para abrir!",
+	["battle.gamepadManualHint"] = "Aperte R2 ou selecione o card com a pizza cheia para soltar o Especial",
+	["tutorial.gamepadSummon"] = "Abra a caixa de pizza (ou aperte {btn}) para invocar!",
+	["tutorial.gamepadPlay"] = "Hora da aventura! Escolha Jogar > História",
 }
 
 return TextRoblox

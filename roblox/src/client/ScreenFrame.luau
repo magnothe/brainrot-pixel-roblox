@@ -1,5 +1,6 @@
 --!nonstrict
 -- Tela cheia com toalha xadrez, título, abas e botão de fechar (Heróis, Bolsa, Loja, Missões).
+local Console = require("./Console")
 local Images = require("./Images")
 local Kit = require("./Kit")
 local Modern = require("./Modern")
@@ -63,6 +64,7 @@ function ScreenFrame.new(root: Instance, o: Options): any
 		fit = true,
 	})
 	Modern.button(screen, "X", 1208, 10, 62, 68, "close", o.onClose)
+	Console.layer(screen, { onBack = o.onClose })
 	local setTab = function(_: string) end
 	if o.tabs then
 		-- encolhe se não couber entre o título e as moedas

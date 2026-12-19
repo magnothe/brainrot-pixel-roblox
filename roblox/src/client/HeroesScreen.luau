@@ -15,6 +15,7 @@ local Util = require(Shared.Core.Util)
 local Variants = require(Shared.Core.Variants)
 local Skills = require(Shared.Data.Skills)
 local Text = require(Shared.Text)
+local Console = require("./Console")
 local HeroCard = require("./HeroCard")
 local HeroModals = require("./HeroModals")
 local Images = require("./Images")
@@ -101,12 +102,20 @@ function HeroesScreen.open(ctx: any): any
 			self:dragEnd(input)
 		end),
 	}
+	self.offMode = Console.onMode(function()
+		if self.dragHintLabel and self.dragHintLabel.Parent then
+			self.dragHintLabel.Text = t(if Console.isGamepad() then "heroes.gamepadHint" else "heroes.dragHint")
+		end
+	end)
 	self:buildLeft()
 	self:refresh()
 	return self
 end
 
 function HeroesScreen:close()
+	if self.offMode then
+		self.offMode()
+	end
 	if self.evolve then
 		self.evolve.close()
 	end
@@ -330,7 +339,7 @@ function HeroesScreen:buildLeft()
 	local _, power = Kit.box(panel, 630, 45, 210, 203, 3, hex("3b2a22"))
 	Kit.text(power, t("heroes.teamPower"), 0, 14, 204, 22, { size = 14, color = Theme.white })
 	self.teamPower = Kit.text(power, "", 0, 38, 204, 36, { size = 28, color = Theme.gold, bold = true })
-	Kit.text(power, t("heroes.dragHint"), 12, 80, 180, 46, { size = 11, color = hex("e9cfa5"), wrap = true })
+	self.dragHintLabel = Kit.text(power, t(if Console.isGamepad() then "heroes.gamepadHint" else "heroes.dragHint"), 12, 80, 180, 46, { size = 11, color = hex("e9cfa5"), wrap = true })
 	Kit.button(power, t("heroes.best"), 12, 140, 180, 40, "primary", function()
 		local r = self:ask("bestTeam", self.team)
 		if r.ok and r.changed then
@@ -533,9 +542,20 @@ function HeroesScreen:refreshTeam()
 		end
 		local button = Kit.click(outer, function()
 			if self.placing then
-				self:place(slot, self.placing)
+				if self.placing == id then
+					self.placing = nil
+				else
+					self:place(slot, self.placing)
+				end
 			elseif hero then
-				self:select(id)
+				if self.selected == id then
+					self.placing = id
+					Kit.toast(t("heroes.moveSlot"))
+				else
+					self:select(id)
+				end
+			elseif self.selected and save.heroes[self.selected] then
+				self:place(slot, self.selected)
 			end
 		end)
 		if hero then
@@ -757,6 +777,7 @@ function HeroesScreen:refresh()
 	if self.evolve then
 		self.evolve.refresh()
 	end
+	Console.ensureFocus()
 end
 
 function HeroesScreen:tick(dt: number)
