@@ -1,10 +1,8 @@
 node_modules
-dist
 *.local
-.env.local
-.firebase
+.env
 __pycache__
-.vercel
+.vscode
 
 # gravação bruta do jogo (passa de 100 MB, o limite do GitHub); os vídeos prontos ficam
 art/marca/video/brutos/

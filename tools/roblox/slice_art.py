@@ -16,12 +16,12 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
-from web_sprites import scene  # noqa: E402
+from cenario import scene  # noqa: E402
 
 ART = ROOT / 'art'
 OUT = ROOT / 'roblox' / 'build' / 'images'
 DATA = ROOT / 'roblox' / 'src' / 'shared' / 'Data'
-MANIFEST = json.loads((ROOT / 'public/assets/manifest.json').read_text(encoding='utf8'))['characters']
+MANIFEST = json.loads((ROOT / 'referencia/public/assets/manifest.json').read_text(encoding='utf8'))['characters']
 SKINS = ART / 'skins' / 'manifest.json'  # skins prontas, no mesmo formato (art/skins/LEIA-ME.md)
 if SKINS.exists():
     MANIFEST.update(json.loads(SKINS.read_text(encoding='utf8')))

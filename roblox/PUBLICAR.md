@@ -55,7 +55,7 @@ Services** ligado. Depois que o jogo abrir ao público, deixe desligado: o teste
 O primeiro só mostra a lista dos itens (passes, pacotes e skins com arte pronta), com nome e preço, e grava os ícones em `roblox/build/produtos`. O segundo
 cria tudo no Roblox e anota os números em `src/shared/Data/RobuxIds.luau`. Pode rodar de novo sem repetir nada.
 
-Para mudar um preço, altere `src/core/data/store.json`, rode `node tools/roblox/gen_data.mjs` e depois o segundo
+Para mudar um preço, altere `referencia/src/core/data/store.json`, rode `node tools/roblox/gen_data.mjs` e depois o segundo
 comando. Não troque o nome dos itens no painel: é por ele que o script sabe o que já existe.
 
 Enquanto um item não tem número, o botão dele diz "Em breve" e nada é vendido. Passe comprado no site do Roblox é

@@ -15,7 +15,7 @@ O JSON de configuração diz de qual imagem e de qual linha sai cada animação:
 
 Detecta sozinho as linhas e os quadros (pelos espaços vazios), iguala a escala das imagens pela altura
 "de pé", alinha os quadros pelo centro do corpo (para não tremer) e apoia os pés no chão da célula.
-Gera art/sprites/<id>.png e art/portraits/<id>.png (originais), as versões .webp da web em public/assets e imprime a entrada do manifest.
+Gera art/sprites/<id>.png e art/portraits/<id>.png (originais) e imprime a entrada do manifest.
 Requer: pip install pillow numpy
 """
 import json
@@ -25,10 +25,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-import web_sprites
 
 ROOT = Path(__file__).resolve().parent.parent
-ASSETS = ROOT / 'public' / 'assets'
 ART = ROOT / 'art'
 STAND = 300  # altura de pé no sheet final (px)
 PORTRAIT_H = 476
@@ -337,8 +335,6 @@ def build(cfg):
     if cfg.get('portraitFlip'):  # close de referência virado para a esquerda
         p = p[:, ::-1]
     Image.fromarray(scaled(p, PORTRAIT_H / p.shape[0])).save(ART / 'portraits' / f'{sid}.png')
-    if cfg.get('web', True):  # as skins são só do Roblox
-        web_sprites.build([sid])
 
     # animações que faltam também entram no manifest (apontando para o idle) e ficam em "missing"
     missing = cfg.get('missing', [])

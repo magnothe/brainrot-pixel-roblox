@@ -1,9 +1,10 @@
-// Converte os dados da versão web (JSON) em módulos Luau e gera os casos de paridade dos testes.
+// Converte os dados de referencia/ (JSON que veio da versão web) em módulos Luau e gera os casos de paridade dos testes.
 // Uso: node tools/roblox/gen_data.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const root = new URL('../../', import.meta.url);
-const read = (p) => JSON.parse(readFileSync(new URL(p, root), 'utf8'));
+// regras e textos de referência (vieram da versão web; o Roblox tem a cópia dele em referencia/)
+const read = (p) => JSON.parse(readFileSync(new URL(`referencia/${p}`, root), 'utf8'));
 const out = new URL('roblox/src/shared/Data/', root);
 
 const KEY = /^[A-Za-z_][A-Za-z0-9_]*$/;

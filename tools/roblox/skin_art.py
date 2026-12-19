@@ -32,7 +32,7 @@ HEIGHT = {'skin_tralalero': 290, 'skin_bombardiro': 155}
 
 
 def hero_height(hero):
-    d = json.loads((ROOT / 'public/assets/manifest.json').read_text(encoding='utf8'))['characters'][hero]
+    d = json.loads((ROOT / 'referencia/public/assets/manifest.json').read_text(encoding='utf8'))['characters'][hero]
     y = d['anims']['idle']['row'] * d['cellH']
     box = Image.open(ROOT / 'art' / 'sprites' / f'{hero}.png').convert('RGBA').crop((0, y, d['cellW'], y + d['cellH'])).getbbox()
     return box[3] - box[1]

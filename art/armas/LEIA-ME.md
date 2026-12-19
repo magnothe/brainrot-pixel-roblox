@@ -6,7 +6,7 @@ A folha do Gemini é `folha.png`. Enquanto ela não é enviada ao Roblox, o jogo
 2. Confira a ordem: 5 por linha, 2 linhas, sem trocar ninguém de lugar.
 3. Rode `python tools/roblox/weapons_art.py` (sempre depois do `slice_art.py`) e envie com `python tools/roblox/upload_art.py`.
 
-O fundo verde sai sozinho. Os nomes, bônus e chances ficam em `src/core/data/weapons.json`.
+O fundo verde sai sozinho. Os nomes, bônus e chances ficam em `referencia/src/core/data/weapons.json`.
 
 ## Prompt
 

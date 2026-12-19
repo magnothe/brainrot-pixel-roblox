@@ -1,6 +1,6 @@
 """Corta a folha das 10 armas feita no Gemini (art/armas/folha.png) em uma imagem por arma para o Roblox.
 
-A folha tem 5 colunas e 2 linhas, na ordem de src/core/data/weapons.json, com fundo transparente ou de uma cor só.
+A folha tem 5 colunas e 2 linhas, na ordem de referencia/src/core/data/weapons.json, com fundo transparente ou de uma cor só.
 Rode depois do slice_art.py, que limpa a pasta.   python tools/roblox/weapons_art.py
 """
 import json
@@ -16,11 +16,10 @@ from build_sprite import load_sheet
 
 SHEET = ROOT / 'art' / 'armas' / 'folha.png'
 COLS, ROWS, SIZE = 5, 2, 256
-WEB, WEB_SIZE = ROOT / 'public' / 'assets' / 'weapons', 128
 
 
 def main():
-    ids = [w['id'] for w in json.loads((ROOT / 'src/core/data/weapons.json').read_text(encoding='utf8'))['list']]
+    ids = [w['id'] for w in json.loads((ROOT / 'referencia/src/core/data/weapons.json').read_text(encoding='utf8'))['list']]
     if not SHEET.exists():
         raise SystemExit(f'Falta a folha das armas: {SHEET}')
     sheet = Image.fromarray(load_sheet(SHEET))
@@ -37,8 +36,6 @@ def main():
         out = Image.new('RGBA', (SIZE, SIZE))
         out.paste(art, ((SIZE - art.width) // 2, (SIZE - art.height) // 2))
         bleed_alpha(out).save(OUT / f'weapon_{wid}.png')
-        WEB.mkdir(parents=True, exist_ok=True)
-        out.resize((WEB_SIZE, WEB_SIZE), Image.LANCZOS).save(WEB / f'{wid}.webp', 'WEBP', quality=90, method=6)
     print(f'{len(ids)} armas')
 
 

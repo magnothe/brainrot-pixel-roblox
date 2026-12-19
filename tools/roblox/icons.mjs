@@ -4,10 +4,10 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import { WEAPON_ICONS, WEAPON_PALETTE } from './weapon_icons.mjs';
-import { createRng, int, next } from '../../src/core/rng.js';
+import { createRng, int, next } from '../../referencia/src/core/rng.js';
 
 const root = new URL('../../', import.meta.url);
-const read = (p) => readFileSync(new URL(p, root), 'utf8');
+const read = (p) => readFileSync(new URL(`referencia/${p}`, root), 'utf8');
 
 // as grades e a paleta estão no próprio componente da web
 const src = read('src/ui/PixelIcon.jsx');

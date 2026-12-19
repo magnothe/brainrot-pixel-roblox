@@ -1,6 +1,6 @@
 """Cria no Roblox os passes e produtos da Loja Premium, com nome, preço e ícone, e anota os números no jogo.
 
-Lê src/core/data/store.json. O que já existe com o mesmo nome é reaproveitado, e o preço é acertado se mudou.
+Lê referencia/src/core/data/store.json. O que já existe com o mesmo nome é reaproveitado, e o preço é acertado se mudou.
 Precisa de ROBLOX_UNIVERSE_ID no roblox/.env e de uma chave com acesso a Developer Products e Game Passes.
 Uso:  python tools/roblox/products.py --teste   (mostra a lista e grava os ícones em roblox/build/produtos)
       python tools/roblox/products.py
@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw
 
 from upload_art import ROOT, Refused, call, env, form
 
-WEB = ROOT.parent
+WEB = ROOT.parent / 'referencia'
 IDS = ROOT / 'src' / 'shared' / 'Data' / 'RobuxIds.luau'
 ICONS = ROOT / 'build' / 'produtos'
 VARIANT = {'diamond': 'Diamante', 'rainbow': 'Arco-íris', 'cosmic': 'Cósmico', 'gold': 'Dourado'}
@@ -74,8 +74,8 @@ def icon(p):
     d = ImageDraw.Draw(im)
     d.rectangle((16, 16, size - 17, size - 17), fill='#' + BACK[p['tab']])
     if p.get('hero'):
-        path = f"art/portraits/{p['id'].removesuffix('_promo')}.png" if p.get('skin') else f"public/assets/portraits/{p['hero']['id']}.webp"
-        art = Image.open(WEB / path).convert('RGBA')
+        face = p['id'].removesuffix('_promo') if p.get('skin') else p['hero']['id']
+        art = Image.open(ROOT.parent / 'art' / 'portraits' / f'{face}.png').convert('RGBA')
         art = art.crop(art.getbbox())
         room = size - 64
         k = room / max(art.size)

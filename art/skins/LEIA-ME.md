@@ -1,7 +1,7 @@
 # Skins
 
 Só no Roblox e só visuais. Seis já estão na loja como "Em breve" (Tralalero, Tung Tung, Bombardiro, Cappuccino, Ballerina
-e Brr Brr). As outras 42 têm prompt pronto e entram em `src/core/data/skins.json`, com preço, quando a arte chegar.
+e Brr Brr). As outras 42 têm prompt pronto e entram em `referencia/src/core/data/skins.json`, com preço, quando a arte chegar.
 
 ## Fazer uma skin
 

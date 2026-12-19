@@ -12,8 +12,6 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 R = Path(__file__).resolve().parents[2]
 FONT = str(R / 'node_modules/@fontsource/silkscreen/files/silkscreen-latin-700-normal.woff')
-if not Path(FONT).exists():  # sem node_modules aqui: a cópia da web, ao lado
-    FONT = str(R.parents[1] / 'brainrot-pixel/node_modules/@fontsource/silkscreen/files/silkscreen-latin-700-normal.woff')
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else R / 'art/marca/passes'
 OUT.mkdir(parents=True, exist_ok=True)
 S = 512

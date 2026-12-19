@@ -1,5 +1,5 @@
 {
-  "name": "brainrot-pixel",
+  "name": "brainrot-pixel-roblox",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -7,22 +7,13 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "test": "node scripts/vitest.mjs run",
-    "test:watch": "node scripts/vitest.mjs"
-  },
-  "dependencies": {
-    "@fontsource/pixelify-sans": "^5.3.1",
-    "@fontsource/silkscreen": "^5.3.1",
-    "firebase": "^13.5.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "montar": "node tools/roblox/build_place.mjs",
+    "dados": "node tools/roblox/gen_data.mjs",
+    "casos": "node tools/roblox/gen_cases.mjs",
+    "icones": "node tools/roblox/icons.mjs"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^5.2.0",
-    "vite": "^7.3.8",
-    "vitest": "^5.1.2"
+    "@fontsource/silkscreen": "^5.3.1",
+    "esbuild": "^0.25.0"
   }
 }

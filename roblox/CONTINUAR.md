@@ -42,10 +42,10 @@ Depois do envio, guarde no GitHub a pasta `roblox/assets` e, em `roblox/src/shar
 - Conta pessoal do Roblox, não grupo. Os 48 heróis entram; cada um desliga em `src/shared/Data/HeroSwitch.luau`.
 - O servidor decide tudo (luta, sorteio, preço, save). O cliente recebe a semente da onda e repete a mesma luta.
 - Pedidos do jogador ficam em `src/server/Actions.luau`, sempre conferidos. Regras em `src/shared/Core`, iguais às de
-  `src/core` da web. Os arquivos gerados em `src/shared/Data` dizem no topo qual comando os refaz.
+  `referencia/src/core` (a cópia em JS que veio da web). Os arquivos gerados em `src/shared/Data` dizem no topo qual comando os refaz.
 - Itens aleatórios pagos: onde a lei proíbe, `server/Payments.luau` (PolicyService) não vende gemas nem invocações.
 - Compra em Robux só é confirmada depois de gravada no save; o mesmo recibo nunca entrega duas vezes.
-- Chefe da hora, armas e skins só existem no Roblox. Passe e velocidades valem nos dois. Números em `src/core/data`:
+- Chefe da hora, armas e skins só existem no Roblox. Passe e velocidades valem nos dois. Números em `referencia/src/core/data`:
   `event.json`, `weapons.json`, `skins.json` e `store.json`; depois de mudar, `node tools/roblox/gen_data.mjs`.
 - Armas não são vendidas nem sorteadas por Robux: só caem lutando. Skins não mudam a força.
 - O chefe soma vida conforme quem entra e o tempo lutado, e só cai com alguém ainda na luta. Se mudar a força dos
@@ -60,4 +60,4 @@ Precisam do Lune (0.11.2) em `roblox/.tools/`. Dentro de `roblox/`:
     .tools/lune run tests/parity
     .tools/lune run tests/smoke
 
-O primeiro compara as regras com as da web. O segundo joga numa imitação do Roblox e toca nos botões.
+O primeiro compara as regras com as de `referencia/`. O segundo joga numa imitação do Roblox e toca nos botões.

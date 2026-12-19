@@ -16,7 +16,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 SKINS = ROOT / 'art' / 'skins'
-CHARS = json.loads((ROOT / 'public/assets/manifest.json').read_text(encoding='utf8'))['characters']
+CHARS = json.loads((ROOT / 'referencia/public/assets/manifest.json').read_text(encoding='utf8'))['characters']
 ORDER = ['idle', 'walk', 'attack', 'ultimate', 'hurt', 'death', 'victory', 'summon', 'stun']
 TEXT = {'idle': 'parado, respirando', 'walk': 'andando', 'attack': 'ataque', 'ultimate': 'golpe especial, o mais épico',
         'hurt': 'levando um golpe', 'death': 'caindo derrotado, sem sangue', 'victory': 'comemorando',

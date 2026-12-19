@@ -1,4 +1,4 @@
-// Roda as regras da web e grava os resultados em roblox/tests/cases.luau.
+// Roda as regras de referência (referencia/src/core, em JS) e grava os resultados em roblox/tests/cases.luau.
 // roblox/tests/parity.luau refaz tudo em Luau e compara.   node tools/roblox/gen_cases.mjs
 import { build } from 'esbuild';
 import { mkdtempSync, writeFileSync } from 'node:fs';
@@ -17,7 +17,7 @@ export { default as balance } from './src/core/data/balance.json';
 export { default as storyData } from './src/core/data/story.json';
 export { default as rosterFile } from './public/assets/roster.json';
 export { default as manifest } from './public/assets/manifest.json';`,
-    resolveDir: root,
+    resolveDir: join(root, 'referencia'),
   },
   bundle: true,
   format: 'esm',
