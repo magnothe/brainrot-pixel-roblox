@@ -2,6 +2,7 @@
 -- Pedidos do jogador. Tudo o que chega aqui é conferido antes de mexer em qualquer coisa:
 -- o cliente só pede, quem decide preço, recompensa e resultado é o servidor.
 local Players = game:GetService("Players")
+local TeleportService = game:GetService("TeleportService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -517,6 +518,30 @@ function handlers.reset(player, value)
 	return { ok = true }
 end
 
+-- Parado há quase 20 minutos: o Roblox desconectaria o jogador. Grava e leva ele para um servidor novo do mesmo
+-- jogo, onde a luta continua (o servidor novo espera a trava do save sair deste). No Studio não há teleporte.
+local moving: { [Player]: boolean } = {}
+
+function handlers.stayOnline(player)
+	if Game.studio then
+		return { ok = false, reason = "studio" }
+	end
+	if moving[player] then
+		return { ok = true }
+	end
+	moving[player] = true
+	PlayerData.save(player)
+	local ok, err = pcall(function()
+		TeleportService:TeleportAsync(game.PlaceId, { player })
+	end)
+	if not ok then
+		moving[player] = nil
+		warn(`[stayOnline] teleporte falhou: {err}`)
+		return { ok = false }
+	end
+	return { ok = true }
+end
+
 -- O que dá para pedir antes de o time inicial estar pronto
 local BEFORE_TEAM = { ready = true, spinStarter = true, finishStarter = true, visual = true, volume = true }
 
@@ -544,6 +569,7 @@ function Actions.init(action: RemoteFunction)
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		buckets[player] = nil
+		moving[player] = nil
 	end)
 end
 

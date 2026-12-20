@@ -156,6 +156,7 @@ local TextRoblox: { [string]: string } = {
 	["summon.gamepadOpen"] = "Aperte {btn} para abrir!",
 	["battle.gamepadManualHint"] = "Aperte R2 ou selecione o card com a pizza cheia para soltar o Especial",
 	["tutorial.gamepadSummon"] = "Abra a caixa de pizza (ou aperte {btn}) para invocar!",
+	["afk.reconnect"] = "Você está parado faz um tempo: reconectando para a luta não parar...",
 	["tutorial.gamepadPlay"] = "Hora da aventura! Escolha Jogar > História",
 }
 

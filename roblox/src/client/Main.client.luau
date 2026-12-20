@@ -334,6 +334,24 @@ local starting = false -- nos giros grátis da conta nova
 local entered = false -- o jogo já apareceu para este jogador
 local levelClose: (() -> ())? = nil -- janela do prêmio de nível aberta
 
+-- O Roblox desconecta quem fica 20 minutos sem mexer. Aos 17 minutos parado, o jogo grava e reconecta sozinho
+-- num servidor novo, para a luta automática nunca parar. O Idled chega a cada 30 s enquanto o jogador está parado.
+local AFK_LIMIT = 17 * 60
+local afkAsked = false
+game:GetService("Players").LocalPlayer.Idled:Connect(function(seconds: number)
+	if afkAsked or seconds < AFK_LIMIT then
+		return
+	end
+	afkAsked = true
+	Kit.toast(t("afk.reconnect"), true)
+	task.delay(2, function()
+		local r = ask("stayOnline", nil)
+		if not r.ok and r.reason ~= "studio" then
+			afkAsked = false -- tenta de novo no próximo aviso, 30 s depois
+		end
+	end)
+end)
+
 Console.bindHud({
 	canAct = function(): boolean
 		return entered

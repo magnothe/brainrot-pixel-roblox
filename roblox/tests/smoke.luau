@@ -146,7 +146,7 @@ local market: any = { owned = {}, prompts = {}, policyDown = false, restricted =
 local robuxIds = "return { gems_1 = 101, gems_2 = 102, speed3 = 201, vip = 202, op_tungtung = 103, skin_tralalero = 104 }"
 
 local function newPlayer(): any
-	local p = { UserId = 42, DisplayName = "Jogador", Parent = true }
+	local p = { UserId = 42, DisplayName = "Jogador", Parent = true, Idled = signal() }
 	local gui = rbx.Instance.new("Folder")
 	function p:Kick(msg)
 		kicked = msg
@@ -281,6 +281,9 @@ local function newWorld(jobId: string, player: any): any
 				return key.Name
 			end,
 		},
+		TeleportService = { TeleportAsync = function(_, _placeId, list)
+			W.teleported = (W.teleported or 0) + #list
+		end },
 		SoundService = rbx.Instance.new("Folder"),
 		StarterGui = { SetCoreGuiEnabled = function(_, kind, on)
 			W.coreGui = W.coreGui or {}
@@ -2090,6 +2093,19 @@ do
 	check("PS4: Bolinha volta do capítulo para o mapa-múndi", has(string.upper(T("story.worldTitle"))))
 	pad(rbx.Enum.KeyCode.ButtonB)
 	check("PS4: Bolinha volta do mapa-múndi para o Infinito", not has(string.upper(T("story.worldTitle"))) and has(T("btn.summon")))
+
+	-- parado: aos 10 minutos nada acontece; aos 17 o jogo avisa, grava e reconecta num servidor novo
+	pc.Idled:Fire(600)
+	run(W, 3)
+	check("parado 10 min: continua no mesmo servidor", not W.teleported)
+	pc.Idled:Fire(17 * 60)
+	run(W, 0.5)
+	check("parado 17 min: aviso de reconexão", has(T("afk.reconnect")))
+	run(W, 3)
+	check("parado 17 min: reconecta num servidor novo, uma vez só", W.teleported == 1)
+	pc.Idled:Fire(17 * 60 + 30)
+	run(W, 3)
+	check("e não pede de novo enquanto o teleporte acontece", W.teleported == 1)
 end
 
 print(if #problems == 0 then "Tudo certo." else `{#problems} problema(s).`)
