@@ -1,6 +1,7 @@
 """Monta os vídeos do Brainrot Pixel a partir da gravação bruta (art/marca/video/brutos, fica fora do GitHub).
 Antes: python tools/video/musica_video.py   (faz a música dos dois vídeos)
-Uso:   python tools/video/montar_video.py roblox|tiktok [--preview] [--so-musica]
+Uso:   python tools/video/montar_video.py roblox|tiktok [--en] [--preview] [--so-musica]
+       --en = legendas em inglês (sai em arquivos -en.mp4, os de português ficam como estão)
        --preview = alguns quadros soltos em JPG, sem vídeo;  --so-musica = troca só a música do vídeo já montado
 Precisa de: pip install pillow numpy imageio-ffmpeg
 """
@@ -71,6 +72,29 @@ TEXTS = {  # (linhas, cor de cada linha)
     'g7': (['MODO HISTÓRIA', '50 FASES'], ['w', 'y']),
     'outro': (['JOGUE GRÁTIS', 'NO ROBLOX'], ['y', 'w']),
 }
+# as mesmas frases em inglês (--en)
+CAPTIONS_EN = {
+    'r1': [('OPEN THE BOXES, ', 'w'), ('MEET YOUR HEROES', 'y')],
+    'r2': [('GET ', 'w'), ('RARE', 'b'), (' AND ', 'w'), ('EPIC', 'p'), (' HEROES', 'w')],
+    'r3': [('BUILD ', 'w'), ('YOUR TEAM', 'y')],
+    'r4': [('BATTLES ARE ', 'w'), ('AUTOMATIC', 'y')],
+    'r5': [('COLLECT ', 'w'), ('48 BRAINROTS', 'y')],
+    'r6': [('DEFEAT ', 'w'), ('THE BOSSES', 'r')],
+    'r7': [('CLAIM A ', 'w'), ('DAILY REWARD', 'y')],
+    'r8': [('STORY MODE WITH ', 'w'), ('50 STAGES', 'y')],
+    'r9': [('5 WORLDS ', 'y'), ('TO EXPLORE', 'w')],
+}
+TEXTS_EN = {
+    'g1': (['YOU GET', '3 FREE SPINS'], ['w', 'y']),
+    'g2': (['WHAT IF YOU', 'GET AN EPIC?'], ['w', 'p']),
+    'g3': (['AUTO', 'BATTLES'], ['w', 'y']),
+    'g4': (['FACE', 'THE BOSSES'], ['w', 'r']),
+    'g5': (['48 BRAINROTS', 'TO COLLECT'], ['y', 'w']),
+    'g6': (['DAILY', 'REWARDS'], ['y', 'w']),
+    'g7': (['STORY MODE', '50 STAGES'], ['w', 'y']),
+    'outro': (['PLAY FREE', 'ON ROBLOX'], ['y', 'w']),
+}
+LANG = ''  # '' = português, '-en' = inglês
 COLORS = {'w': (255, 255, 255), 'y': (255, 214, 64), 'p': (214, 160, 255), 'r': (255, 120, 90), 'b': (120, 200, 255)}
 FREEZE_END = {'roblox': 1.6, 'tiktok': 1.8}  # o último quadro fica parado esse tempo, para ler o logo
 
@@ -254,7 +278,7 @@ def build(kind, preview=False):
     size = (1920, 1080) if kind == 'roblox' else (1080, 1920)
     freeze = FREEZE_END[kind]
     total = sum(s[1] for s in plan) + freeze
-    video = WORK / f'{kind}_video.mp4'
+    video = WORK / f'{kind}{LANG}_video.mp4'
     enc = None
     if not preview:
         enc = subprocess.Popen([FF, '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{size[0]}x{size[1]}',
@@ -282,7 +306,7 @@ def build(kind, preview=False):
                 out = tiktok_frame(fr, t, dur, tag, seg[3], seg[4], tt, total, tt - group_start)
             if preview:
                 if j in (0, len(frames) // 2, len(frames) - 1):
-                    p = WORK / 'prev' / f'{kind}_{i:02d}_{j:03d}.jpg'
+                    p = WORK / 'prev' / f'{kind}{LANG}_{i:02d}_{j:03d}.jpg'
                     p.parent.mkdir(exist_ok=True)
                     out.save(p, quality=88)
                     shots.append(p)
@@ -295,7 +319,7 @@ def build(kind, preview=False):
         return shots
     enc.stdin.close(); enc.wait()
     mux(kind, n_out / FPS)
-    return OUT_DIR / FINAL[kind]
+    return OUT_DIR / FINAL[kind].replace('.mp4', f'{LANG}.mp4')
 
 
 FINAL = {'roblox': 'brainrot-pixel-roblox-16x9.mp4', 'tiktok': 'brainrot-pixel-tiktok-9x16.mp4'}
@@ -303,8 +327,8 @@ FINAL = {'roblox': 'brainrot-pixel-roblox-16x9.mp4', 'tiktok': 'brainrot-pixel-t
 
 def mux(kind, secs=None):
     """Junta o vídeo já montado com a música (dá para trocar só a música sem montar o vídeo de novo)."""
-    video = WORK / f'{kind}_video.mp4'
-    final = OUT_DIR / FINAL[kind]
+    video = WORK / f'{kind}{LANG}_video.mp4'
+    final = OUT_DIR / FINAL[kind].replace('.mp4', f'{LANG}.mp4')
     if secs is None:
         r = subprocess.run([FF, '-i', str(video)], capture_output=True, text=True).stderr
         h, m_, sec = r.split('Duration: ')[1].split(',')[0].split(':')
@@ -318,6 +342,10 @@ def mux(kind, secs=None):
 
 
 if __name__ == '__main__':
+    if '--en' in sys.argv:
+        LANG = '-en'
+        CAPTIONS.update(CAPTIONS_EN)
+        TEXTS.update(TEXTS_EN)
     if '--so-musica' in sys.argv:
         mux(sys.argv[1])
     else:

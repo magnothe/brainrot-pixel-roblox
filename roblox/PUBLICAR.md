@@ -24,7 +24,7 @@ Texto da descrição:
 
     Vença 5 capítulos, da praia até o céu. No fim de cada um te espera um chefe corrompido pelo vírus.
 
-    👹 De hora em hora, um CHEFE GIGANTE invade o servidor. Sozinho é muito difícil. Chame todo mundo!
+    👹 A cada 30 minutos, um CHEFE GIGANTE invade o servidor. Sozinho é muito difícil. Chame todo mundo!
 
     E no modo infinito as ondas nunca acabam. Até qual você aguenta?
 
@@ -34,6 +34,26 @@ Texto da descrição:
     Interface: arte da Intelfy, inspirada em Anime Pixel Legends.
 
     Abra a primeira caixa. O Il Lag já está carregando...
+
+Em inglês (Creator Hub → Localização → inglês, ou no lugar do texto acima):
+
+    🔥 THE INTERNET IS DYING. Il Lag, a virus that talks in glitches, is deleting the memes one by one, and the brainrots have forgotten who they are.
+
+    Only you are left. And 3 closed pizza boxes. Your first team is inside!
+
+    ⚔️ Collect 48 pixel-art brainrots: a shark in sneakers, a crocodile turned bomber plane, a ninja coffee cup with two swords...
+
+    Beat 5 chapters, from the beach to the sky. A boss corrupted by the virus waits at the end of each one.
+
+    👹 Every 30 minutes, a GIANT BOSS invades the server. It's really hard alone. Call everyone!
+
+    And in Infinite mode the waves never end. How far can you go?
+
+    🎁 7 rewards, one per day. Missed a day? You lose nothing. Weapons, quests and skins too.
+
+    PC, mobile, tablet and console (PS4, PS5 and Xbox). Game text in Portuguese.
+
+    Open the first box. Il Lag is already loading...
 
 No Studio, o teste só salva o progresso com **File → Experience Settings → Security → Enable Studio Access to API
 Services** ligado. Depois que o jogo abrir ao público, deixe desligado: o teste mexeria no progresso de verdade.
