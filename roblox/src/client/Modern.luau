@@ -40,8 +40,8 @@ Modern.CARDS = {
 	done = { hex("b9bcc6"), hex("6e717d") },
 }
 
-Modern.titleFont = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy, Enum.FontStyle.Normal)
-Modern.font = Theme.font -- Fredoka, a mesma do pacote de ícones
+Modern.titleFont = Theme.fontBold -- a mesma fonte de pixel do resto do jogo
+Modern.font = Theme.font
 
 local ICONS = { present = 0, basket = 1, book = 2, calendar = 3, legs = 4, flame = 5, glint = 6, stripes = 7 }
 local FALLBACK = { present = "chest", basket = "shop", book = "scroll", calendar = "star", legs = "heroes", flame = "star", glint = "star", stripes = "star" }
@@ -103,7 +103,7 @@ function Modern.text(parent: Instance, text: string, x: number, y: number, w: nu
 		Kit.make("UIStroke", {
 			Color = o.strokeColor or Modern.C.ink,
 			Thickness = o.stroke or 2,
-			LineJoinMode = Enum.LineJoinMode.Round,
+			LineJoinMode = Enum.LineJoinMode.Miter, -- canto reto, de pixel
 			Parent = label,
 		})
 	end

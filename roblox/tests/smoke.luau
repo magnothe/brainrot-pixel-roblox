@@ -683,7 +683,7 @@ do
 	devs[p1.UserId], recording[p1.UserId] = nil, nil
 	data.reset(p1)
 	local gifts = W.load("src/server/Brindes")
-	check("brindes só para a conta do desenvolvedor", gifts[2433677116] ~= nil and next(gifts, next(gifts)) == nil)
+	check("brindes só para as contas da lista", gifts[2433677116] ~= nil and gifts[9262995887] ~= nil)
 	gifts[p1.UserId] = gifts[2433677116]
 	data.reset(p1)
 	local Store, Skins = W.load("src/shared/Core/Store"), W.load("src/shared/Core/Skins")
@@ -806,7 +806,7 @@ do -- "Abrir todas": as grátis de uma vez, sem gastar gemas
 	tap("Abrir todas (7)", 2)
 	tap("Pular >", 1)
 	shot(p1, "b6b-todas-abertas")
-	check("abriu as 7 grátis de uma vez", save.freeSummons == 0 and save.stats.summons == n0 + 7 and save.wallet.gems >= gems, save.stats.summons - n0)
+	check("abriu as 7 grátis de uma vez", save.freeSummons == 0 and save.stats.summons == n0 + 7 and save.wallet.gems >= gems, `{save.stats.summons - n0} {save.freeSummons} {save.wallet.gems - gems}`)
 	tap("Fechar")
 	save.freeSummons = 1
 	check("grátis: mais do que tem é recusado", ask("summon", { banner = "standard", count = 2, free = true, luck = 1 }).ok == false and save.freeSummons == 1)
@@ -1827,7 +1827,7 @@ do
 	local bal = GameW.balance
 	local Infinite, Rng = W.load("src/shared/Core/Infinite"), W.load("src/shared/Core/Rng")
 	local boss = Infinite.waveReward(10, true, false, Rng.createRng(1), table.clone(bal))
-	check("chefe de onda dá muitas gemas e pergaminho grande", boss.gems >= 150 and boss.items.scroll_l == 1, boss.gems)
+	check("chefe de onda dá muitas gemas e pergaminho grande", boss.gems >= 150 and boss.items.scroll_l == 2, `{boss.gems} {boss.items.scroll_l}`)
 	local quiet = table.clone(bal)
 	quiet.rewards = table.clone(bal.rewards)
 	quiet.rewards.jackpotChance, quiet.rewards.luckyChance = 0, 0
@@ -1852,8 +1852,8 @@ do
 
 	local BossFight = W.load("src/shared/Core/BossFight")
 	local win = BossFight.prize(save5, true, bal)
-	check("Super Chefe vencido: 350 gemas, 3 invocações e pergaminhos", win.gems == 350 and win.freeSummons == 3 and win.items.scroll_l == 3)
-	check("Super Chefe que escapa ainda paga", BossFight.prize(save5, false, bal).gems == 100)
+	check("Super Chefe vencido: 2000 gemas, 3 invocações e pergaminhos", win.gems == 2000 and win.freeSummons == 3 and win.items.scroll_l == 5 and win.items.scroll_m == 5)
+	check("Super Chefe que escapa ainda paga", BossFight.prize(save5, false, bal).gems == 300)
 
 	local LB = W.load("src/client/LuckyBurst")
 	LB.show(palco, "jackpot", 300, 2, true)

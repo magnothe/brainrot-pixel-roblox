@@ -143,7 +143,7 @@ export type TextProps = {
 	align: Enum.TextXAlignment?,
 	bold: boolean?,
 	wrap: boolean?,
-	pixel: boolean?, -- força a fonte de pixel (true) ou a redonda (false); sem isso, só números saem em pixel
+	pixel: boolean?, -- true: letra de número (cresce um pouco se pequena); false: de leitura (encolhe para caber)
 }
 
 local function isNumber(text: string): boolean
@@ -155,9 +155,9 @@ function Kit.text(parent: Instance?, text: string, x: number, y: number, w: numb
 	local pixel = if o.pixel ~= nil then o.pixel else o.bold == true or isNumber(text)
 	local size = o.size or 16
 	if not pixel then
-		size = math.floor(size * Theme.ROUND + 0.5)
+		size = math.floor(size * Theme.READ + 0.5)
 		if not o.wrap and w > 0 and text ~= "" then -- uma linha só: encolhe até caber
-			size = math.max(8, math.min(size, math.floor(w / ((utf8.len(text) or #text) * 0.46))))
+			size = math.max(8, math.min(size, math.floor(w / ((utf8.len(text) or #text) * 0.66))))
 		end
 	end
 	if pixel and not o.bold and size < 18 and text ~= "" then -- números pequenos crescem um pouco, se couberem
@@ -182,11 +182,10 @@ function Kit.text(parent: Instance?, text: string, x: number, y: number, w: numb
 end
 
 function Kit.outline(label: TextLabel, thickness: number): UIStroke
-	local round = label.FontFace.Family == Theme.font.Family
 	return Kit.make("UIStroke", {
 		Color = Theme.ink,
-		Thickness = if round then thickness + 0.5 else thickness,
-		LineJoinMode = if round then Enum.LineJoinMode.Round else Enum.LineJoinMode.Miter,
+		Thickness = thickness,
+		LineJoinMode = Enum.LineJoinMode.Miter,
 		Parent = label,
 	})
 end

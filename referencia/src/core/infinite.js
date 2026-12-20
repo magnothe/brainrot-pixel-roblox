@@ -78,7 +78,7 @@ export function waveReward(n, { isBoss, newRecord }, rng, balance) {
   };
   if (isBoss) {
     out.gems += r.bossGems;
-    out.items[r.bossItem] = (out.items[r.bossItem] ?? 0) + 1;
+    out.items[r.bossItem] = (out.items[r.bossItem] ?? 0) + (r.bossItemCount ?? 1);
   }
   if (summonWave(n, isBoss, balance)) out.freeSummons = r.bossFreeSummons;
   if (newRecord) out.gems += r.newRecordGemsPerWave;

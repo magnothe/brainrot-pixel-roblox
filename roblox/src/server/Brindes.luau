@@ -7,6 +7,7 @@ export type Brinde = { passes: { string }, skins: boolean? }
 
 local Brindes: { [number]: Brinde } = {
 	[2433677116] = { passes = { "vip", "speed5" }, skins = true }, -- Fidoleeboy: Passe Brainrot, velocidade 5× e todas as skins
+	[9262995887] = { passes = { "vip", "speed5" } }, -- lucaso00905: Passe Brainrot e velocidade 5×
 }
 
 return Brindes

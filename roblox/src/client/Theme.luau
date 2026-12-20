@@ -64,11 +64,11 @@ Theme.rarityOrder = { "Comum", "Raro", "Epico", "Lendario", "Mitico" }
 
 Theme.rainbow = { "e5403a", "f08a2c", "f2c531", "4e9a3f", "3f8fb5", "6b4bc3", "c64fae" }
 
--- Duas vozes: Silkscreen (pixel, a dos números da web) para títulos e números; Fredoka, redonda e com
--- minúsculas, para o que se lê. A Silkscreen só tem maiúsculas e some no celular em tamanho pequeno.
+-- Uma fonte só, a de pixel (Silkscreen, a dos números da web): negrito para títulos e números, normal para o
+-- que se lê. Theme.font é a de leitura, para quem não escolhe.
 Theme.pixel = Font.fromId(12187371840, Enum.FontWeight.Regular, Enum.FontStyle.Normal)
 Theme.fontBold = Font.fromId(12187371840, Enum.FontWeight.Bold, Enum.FontStyle.Normal)
-Theme.font = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Regular, Enum.FontStyle.Normal)
-Theme.ROUND = 1.3 -- a Fredoka é mais estreita: no mesmo espaço cabe uma letra 30% maior
+Theme.font = Theme.pixel
+Theme.READ = 1.15 -- o texto de ler sai 15% maior que o pedido, para não sumir no celular
 
 return Theme

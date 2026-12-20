@@ -11,7 +11,6 @@ local Sfx = require("./Sfx")
 local Theme = require("./Theme")
 
 local t = Text.t
-local hex = Theme.hex
 
 local LuckyBurst = {}
 
@@ -22,19 +21,21 @@ function LuckyBurst.show(root: Instance, kind: string, gems: number, free: numbe
 	local layer = Kit.frame(root, 0, 0, 1280, 720)
 	layer.ZIndex = 60
 	local scale = Kit.make("UIScale", { Scale = if motion then 0.4 else 1, Parent = layer })
-	local _, panel = Kit.box(layer, (1280 - w) / 2, if big then 180 else 210, w, h, 4, if big then hex("8a3dd1") else Theme.basil)
+	-- sem caixa atrás: só o texto com contorno, solto sobre a luta, acima do aviso de onda/recorde
+	local panel = Kit.frame(layer, (1280 - w) / 2 + 4, if big then 104 else 112, w - 8, h - 8)
+	panel.Name = "Sorte"
 	Kit.text(panel, t(if big then "lucky.jackpot" else "lucky.lucky"), 0, 6, w - 8, if big then 76 else 56, {
 		size = if big then 54 else 38,
 		color = Theme.gold,
-		outline = 3,
+		outline = 4,
 		bold = true,
 	})
 	local line = `+{Text.number(gems)} {t("lucky.gems")}`
 	local lw = Kit.textWidth(line, 26)
 	Kit.icon(panel, "gem", (w - 8 - lw - 48) / 2, if big then 86 else 64, 40)
-	Kit.text(panel, line, (w - 8 - lw - 48) / 2 + 48, if big then 86 else 64, lw + 8, 40, { size = 26, color = Theme.white, outline = 2, bold = true })
+	Kit.text(panel, line, (w - 8 - lw - 48) / 2 + 48, if big then 86 else 64, lw + 8, 40, { size = 26, color = Theme.white, outline = 3, bold = true })
 	if free > 0 then
-		Kit.text(panel, t("lucky.free", { n = free }), 0, 134, w - 8, 40, { size = 24, color = Theme.white, outline = 2, bold = true })
+		Kit.text(panel, t("lucky.free", { n = free }), 0, 134, w - 8, 40, { size = 24, color = Theme.white, outline = 3, bold = true })
 	end
 	Sfx.play(if big then "win" else "claim")
 	if motion then

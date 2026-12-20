@@ -83,7 +83,7 @@ function Console.isConsole(): boolean
 	return tenFoot
 end
 
--- Nome legível nas fontes do jogo (Silkscreen e Fredoka não têm símbolos Unicode especiais)
+-- Nome legível nas fontes do jogo (a Silkscreen não tem símbolos Unicode especiais)
 function Console.buttonName(key: Enum.KeyCode): string
 	local raw = ""
 	pcall(function()

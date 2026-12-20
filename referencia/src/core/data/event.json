@@ -15,6 +15,6 @@
   "groupBonus": 0.08,
   "groupMax": 0.8,
   "minShare": 0.1,
-  "win": {"gems": 350, "goldWaves": 150, "freeSummons": 3, "items": {"scroll_l": 3}, "exclusive": 0.1, "pity": 8},
-  "lose": {"gems": 100, "goldWaves": 50, "freeSummons": 1, "items": {"scroll_m": 2}}
+  "win": {"gems": 2000, "goldWaves": 150, "freeSummons": 3, "items": {"scroll_l": 5, "scroll_m": 5}, "exclusive": 0.1, "pity": 8},
+  "lose": {"gems": 300, "goldWaves": 50, "freeSummons": 1, "items": {"scroll_m": 4}}
 }
